@@ -25,8 +25,12 @@ if cy.empty:
     st.warning("No data for this selection. Please choose at least one client tier and one region in the sidebar.")
     st.stop()
 
-# One row per client: their last month with AUM in the selected year (AUM is a balance).
-latest = cy.sort_values("month").groupby("client_id").tail(1).copy()
+# One row per client at the LAST MONTH OF THE YEAR (AUM is a balance).
+# Clients who left before year-end have no balance then, so they are not listed
+# (same rule as Ending AUM on the other pages).
+year_end = cy["month"].max()
+latest = cy[cy["month"] == year_end].copy()
+left_during_year = cy["client_id"].nunique() - latest["client_id"].nunique()
 suspect_in_year = cy.groupby("client_id")["is_return_suspect"].max().astype(bool)
 latest["suspect"] = latest["client_id"].map(suspect_in_year)
 latest["aum_mm"] = latest["aum"] / 1e6
@@ -65,6 +69,8 @@ shown = shown.sort_values("aum", ascending=False)
 # Client list + download
 # ---------------------------------------------------------------------------
 st.subheader(f"{len(shown):,} clients match, holding {m.money(shown['aum'].sum())} at the end of {year}")
+if left_during_year:
+    st.caption(f"{left_during_year:,} clients left during {year} and have no year-end balance, so they are not listed.")
 table = shown[[
     "client_id", "client", "client_tier", "risk_profile", "advisor", "region", "benchmark",
     "aum_mm", "return_ytd", "benchmark_return_ytd", "active_alpha_ytd", "suspect",

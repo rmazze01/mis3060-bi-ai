@@ -150,8 +150,9 @@ else:
     regions = split_by("region").sort_values("growth")
     region_total = regions["growth"].sum()
     if len(regions) == 1:
-        title_r = f"{regions.iloc[0]['region']} grew AUM by {m.money(region_total)} in {year}"
-    elif region_total > 0:
+        verb = "grew" if region_total >= 0 else "fell"
+        title_r = f"{regions.iloc[0]['region']}'s AUM {verb} by {m.money(abs(region_total))} in {year}"
+    elif (regions["growth"] > 0).all():  # a share of growth only makes sense when every region grew
         top = regions.iloc[-1]
         title_r = (
             f"{top['region']} produced {top['growth'] / region_total:.1%} of {year} AUM growth "
