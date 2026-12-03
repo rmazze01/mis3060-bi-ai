@@ -1,6 +1,8 @@
 # HW8: Wildcat Capital Insights (Streamlit)
 
-**Live app:** _APP URL GOES HERE after deployment_
+**Live app:** https://mis3060-bi-ai-hw08-wildcat-insights-rmazze01.streamlit.app
+
+_Deployment check (Dec 3, 2026): all four pages load in a private/incognito window without signing in. See `screenshots/05_deployed_growth.png` to `08_deployed_about.png`._
 
 **Author:** Rose Mazzeo · MIS3060 Business Intelligence with AI · Villanova University
 
