@@ -88,7 +88,16 @@ Net Flows also match: $77.5M on screen vs $77,513,055.26 (Assignment 6) and $77,
 
 ## Claude Code review findings
 
-_Added in Part F._
+I ran a review-only Claude Code session on the whole `hw08/` folder (balances vs flows, caching, empty states, deployment readiness). It read every file, checked the CSVs, and drove the app headlessly with several filter combinations. Caching, empty states and deployment had no real issues.
+
+| # | Finding | Severity | Decision |
+|---|---|---|---|
+| 1 | `app_pages/client_explorer.py`: the 2023 client list kept each client's own last month, so 162 clients who left during 2023 were counted "at the end of 2023" ($11.00B / 2,487 clients vs the correct $10.64B / 2,325) | Medium | **Fixed:** uses the year's last month, like every other page, and notes how many clients left |
+| 2 | `app_pages/growth_overview.py`: "Northeast grew AUM by -$341.1M in 2022"; "% of growth" could exceed 100% when regions had mixed signs | Low | **Fixed:** the title says grew or fell; "% of growth" only when every selected region grew |
+| 3 | README listed `claude/ai_use_log.md` before it existed; this section was a placeholder | Low | **Fixed:** added the log and this section |
+| 4 | Optional: pin exact package versions | Low | **Won't fix:** the assignment asks for minimum versions, and Community Cloud built and ran the app fine (see Known limitations) |
+
+Finding 1 was a bug in code Claude wrote. Its own page tests never covered 2023, the only year in which clients left partway through. Details are in [`claude/ai_use_log.md`](claude/ai_use_log.md).
 
 ## Known limitations
 
@@ -98,4 +107,6 @@ _Added in Part F._
 - **Suspect returns** are excluded from AUM-Weighted Alpha, and the Client Explorer hides those clients by default.
 - **Advisor flag threshold (±2 bps)** is my choice: the 2024 gaps run from −3.4 to +8.2 bps.
 - **Two fee rates:** Effective Fee Rate (45.53 bps, ÷ fee basis) and Fee Yield (43.15 bps, ÷ snapshot AUM) differ because 6% of 2024 client-months have a snapshot but no fee row (see Assignment 6).
+- **Clients who left mid-year** (162 in 2023) are not in that year's Client Explorer list, because they have no year-end balance. The page says how many.
+- **Package versions are minimums** (`>=`), as the assignment asks, so a future Streamlit release could change how the app looks.
 - **Cold start:** on Streamlit Community Cloud the app sleeps when unused. The first load after waking takes about 20–30 seconds while the CSVs are read.
